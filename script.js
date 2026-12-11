@@ -490,7 +490,10 @@ async function makeStoryImage(a, withCover = true) {
 
   const top = 240, ih = 720, iw = W - P * 2;
   x.fillStyle = "#000"; x.fillRect(P + 18, top + 18, iw, ih);
-  const img = withCover && a.image ? await loadImg(a.image) : null;
+  // 1) lewat /api/cover (domain sendiri, aman untuk canvas), 2) langsung, 3) tanpa gambar
+  const img = withCover && a.image
+    ? (await loadImg(`${location.origin}/api/cover?slug=${encodeURIComponent(a.slug)}`)) || (await loadImg(a.image))
+    : null;
   if (img) {
     const s = Math.max(iw / img.width, ih / img.height);
     const sw = iw / s, sh = ih / s;
