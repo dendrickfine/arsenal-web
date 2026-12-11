@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arsenal Timeline – Independent Gunners News, Transfers &amp; Opinion</title>
+  <meta name="description" content="Original Arsenal FC news, transfer analysis, tactical opinions, and matchday updates written by the Arsenal Timeline editorial team.">
+  <meta name="theme-color" content="#063672">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Arsenal Timeline – Gunners News &amp; Opinion">
+  <meta property="og:description" content="Original Arsenal FC news, transfer analysis, and fan opinions.">
+  <meta property="og:url" content="https://arsenaltimeline.com/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+
+  <div class="topbar">
+    <div class="container">
+      <span class="tagline"><i class="fa-solid fa-futbol"></i> Independent Arsenal Editorial &amp; Timeline</span>
+      <div class="socials">
+        <a href="https://x.com/arsenalvoom" target="_blank" rel="noopener" aria-label="X / Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="https://www.tiktok.com/@arsenaltimeline" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="https://www.youtube.com/@arsenaltimeline" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="https://www.instagram.com/arsenaltimeline" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">
+        <span class="logo-mark">AT</span>
+        <span>Arsenal Timeline<small>ARSENALTIMELINE.COM</small></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav"><i class="fa-solid fa-bars"></i></button>
+      <nav class="nav" id="nav">
+        <a href="index.html" class="active">Home</a>
+        <a href="#editorial">Articles</a>
+        <a href="#wire">Wire News</a>
+        <a href="#matches">Matches</a>
+        <a href="#videos">Videos</a>
+        <a href="author.html">Writers</a>
+        <a href="#social">Community</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Story (Artikel Terbaru dari Google Sheets) -->
+    <section class="section" aria-label="Featured Story">
+      <article class="hero-story" id="hero-story">
+        <div class="skeleton hero-skeleton" style="grid-column:1/-1"></div>
+      </article>
+    </section>
+
+    <!-- Artikel Utama dari Google Sheets -->
+    <section class="section" id="editorial">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title"><i class="fa-solid fa-pen-nib"></i> Arsenal Timeline Editorial</h2>
+          <p class="section-sub">Original stories, transfer news, and opinions from our writers.</p>
+        </div>
+        <div class="head-actions">
+          <button class="icon-btn" id="refreshSheetBtn" aria-label="Refresh articles" title="Refresh articles"><i class="fa-solid fa-rotate"></i></button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="chips" id="categoryChips" role="group" aria-label="Filter by category">
+          <button class="chip active" data-category="All">All</button>
+          <button class="chip" data-category="News">News</button>
+          <button class="chip" data-category="Transfer News">Transfer News</button>
+          <button class="chip" data-category="Opinion">Opinion</button>
+          <button class="chip" data-category="Match Report">Match Report</button>
+        </div>
+        <label class="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" id="searchInput" placeholder="Search title or author…" aria-label="Search articles">
+        </label>
+      </div>
+
+      <div class="grid grid-3" id="editorial-grid"></div>
+    </section>
+
+    <!-- Section Khusus API Berita Gratis (Dikit Saja: 3 Berita) -->
+    <section class="section" id="wire">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title"><i class="fa-solid fa-bolt"></i> Quick Wire</h2>
+          <p class="section-sub">3 latest headlines from BBC Sport &amp; Arseblog.</p>
+        </div>
+      </div>
+      <div class="grid grid-3" id="wire-grid"></div>
+    </section>
+
+    <!-- Matchday -->
+    <section class="section" id="matches">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title"><i class="fa-solid fa-calendar-days"></i> Matchday</h2>
+          <p class="section-sub">Recent results and upcoming Arsenal fixtures.</p>
+        </div>
+      </div>
+      <div class="match-columns">
+        <div class="panel">
+          <div class="panel-head"><i class="fa-solid fa-flag-checkered"></i> Recent Results</div>
+          <ul class="match-list" id="results-list"></ul>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><i class="fa-solid fa-clock"></i> Upcoming Fixtures</div>
+          <ul class="match-list" id="fixtures-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- YouTube -->
+    <section class="section" id="videos">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title"><i class="fa-brands fa-youtube"></i> Latest Videos</h2>
+          <p class="section-sub">Fresh uploads from our YouTube channel.</p>
+        </div>
+        <a class="btn btn-sm" href="https://www.youtube.com/@arsenaltimeline?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
+      </div>
+      <div class="grid grid-3" id="yt-grid"></div>
+    </section>
+
+    <!-- Social -->
+    <section class="section" id="social">
+      <div class="social-section">
+        <h2 class="section-title"><i class="fa-solid fa-share-nodes"></i> Follow Arsenal Timeline</h2>
+        <p class="lead">Join our community across platforms for daily Gunners discussions and tactical breakdowns.</p>
+        <div class="social-grid">
+          <a class="social-card" href="https://x.com/arsenalvoom" target="_blank" rel="noopener">
+            <span class="ico twitter"><i class="fa-brands fa-x-twitter"></i></span>
+            <span><strong>Twitter / X</strong><small>@arsenalvoom</small></span>
+          </a>
+          <a class="social-card" href="https://www.tiktok.com/@arsenaltimeline" target="_blank" rel="noopener">
+            <span class="ico tiktok"><i class="fa-brands fa-tiktok"></i></span>
+            <span><strong>TikTok</strong><small>@arsenaltimeline</small></span>
+          </a>
+          <a class="social-card" href="https://www.youtube.com/@arsenaltimeline" target="_blank" rel="noopener">
+            <span class="ico youtube"><i class="fa-brands fa-youtube"></i></span>
+            <span><strong>YouTube</strong><small>@arsenaltimeline</small></span>
+          </a>
+          <a class="social-card" href="https://www.instagram.com/arsenaltimeline" target="_blank" rel="noopener">
+            <span class="ico instagram"><i class="fa-brands fa-instagram"></i></span>
+            <span><strong>Instagram</strong><small>@arsenaltimeline</small></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="copyright">
+        <span>&copy; <span id="year">2026</span> Arsenal Timeline. All rights reserved.</span>
+        <span>Independent fan publication – not affiliated with Arsenal FC.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
