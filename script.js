@@ -23,7 +23,7 @@ const CONFIG = {
   youtube: {
     channelUrl: "https://www.youtube.com/@arsenaltimeline",
     // Isi dengan Channel ID (diawali "UC..."): YouTube Studio > Settings > Channel > Advanced settings
-    channelId: "",
+    channelId: "UCz4SN7eOwkbB8av1MnYrjRA",
     count: 3,
   },
   share: {
@@ -754,12 +754,24 @@ async function loadYouTube() {
   grid.innerHTML = `<div class="skeleton card-skeleton"></div>`.repeat(3);
 
   try {
-    const feed = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
-    const data = await (await fetch(CONFIG.rss2json + encodeURIComponent(feed))).json();
-    const vids = (data.items || [])
-      .map((it) => ({ title: it.title, id: (/v=([\w-]{11})/.exec(it.link) || [])[1], date: parseDate(it.pubDate) }))
-      .filter((v) => v.id)
-      .slice(0, count);
+    let vids = [];
+    // 1) server Vercel kita sendiri
+    try {
+      const r = await fetch(`/api/youtube?channel=${encodeURIComponent(channelId)}`);
+      if (r.ok) vids = ((await r.json()).videos || []).map((v) => ({ ...v, date: parseDate(v.published) }));
+    } catch {}
+    // 2) cadangan: rss2json (mis. saat dibuka tanpa Vercel)
+    if (!vids.length) {
+      const feed = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+      const data = await (await fetch(CONFIG.rss2json + encodeURIComponent(feed))).json();
+      vids = (data.items || []).map((it) => ({
+        title: it.title,
+        id: (/(?:v=|shorts\/)([\w-]{11})/.exec(it.link) || [])[1],
+        short: /\/shorts\//.test(it.link),
+        date: parseDate(it.pubDate),
+      }));
+    }
+    vids = vids.filter((v) => v.id).slice(0, count);
     if (!vids.length) throw new Error("no videos");
 
     grid.innerHTML = vids.map((v) => `
@@ -769,7 +781,7 @@ async function loadYouTube() {
         </button>
         <div class="card-body">
           ${v.date ? `<div class="meta"><span>${timeAgo(v.date)}</span></div>` : ""}
-          <h3>${escapeHtml(v.title)}</h3>
+          <h3><a href="https://www.youtube.com/${v.short ? "shorts/" : "watch?v="}${v.id}" target="_blank" rel="noopener">${escapeHtml(v.title)}</a></h3>
         </div>
       </article>`).join("");
 
