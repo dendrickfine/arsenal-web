@@ -9,6 +9,7 @@ const CONFIG = {
     id: "1IWcXevFNHIuhmXCp53oZdqKeb06Vo2LbAXSgqD2OgDQ",
     sheetName: "Sheet1",
   },
+  editorialLimit: 6, // maksimal artikel di grid Editorial (index)
   validCategories: ["News", "Transfer News", "Opinion", "Match Report"],
   wireFeeds: [
     { name: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/football/teams/arsenal/rss.xml" },
@@ -320,7 +321,7 @@ function renderEditorialGrid() {
     return;
   }
 
-  grid.innerHTML = list.map(editorialCardHtml).join("");
+  grid.innerHTML = list.slice(0, CONFIG.editorialLimit).map(editorialCardHtml).join("");
 }
 
 /* ---------- Quick Wire (3 Berita Gratis dari API) ---------- */
