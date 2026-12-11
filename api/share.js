@@ -16,9 +16,11 @@ module.exports = async (req, res) => {
   }
 
   const share = `${site}/share/${a.slug}`;
+  // Gambar disajikan dari domain sendiri: bot X/Facebook tidak bisa mengambil gambar langsung dari Google Drive
+  const image = `${site}/api/cover?slug=${encodeURIComponent(a.slug)}`;
   const ld = {
     "@context": "https://schema.org", "@type": "NewsArticle", headline: a.title.slice(0, 110),
-    description: a.excerpt, image: [a.image], datePublished: a.date || undefined, articleSection: a.category,
+    description: a.excerpt, image: [image], datePublished: a.date || undefined, articleSection: a.category,
     mainEntityOfPage: a.link, author: { "@type": "Person", name: a.author },
     publisher: { "@type": "Organization", name: "Arsenal Timeline", logo: { "@type": "ImageObject", url: `${site}/og-default.jpg` } },
   };
@@ -33,13 +35,13 @@ module.exports = async (req, res) => {
 <link rel="canonical" href="${esc(a.link)}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Arsenal Timeline">
 <meta property="og:title" content="${esc(a.title)}"><meta property="og:description" content="${esc(a.excerpt)}">
-<meta property="og:url" content="${esc(share)}"><meta property="og:image" content="${esc(a.image)}">
+<meta property="og:url" content="${esc(share)}"><meta property="og:image" content="${esc(image)}">
 <meta property="og:image:alt" content="${esc(a.title)}">
 ${a.date ? `<meta property="article:published_time" content="${a.date}">` : ""}
 <meta property="article:section" content="${esc(a.category)}"><meta property="article:author" content="${esc(a.author)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@arsenalvoom">
 <meta name="twitter:title" content="${esc(a.title)}"><meta name="twitter:description" content="${esc(a.excerpt)}">
-<meta name="twitter:image" content="${esc(a.image)}">
+<meta name="twitter:image" content="${esc(image)}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 <script>location.replace(${JSON.stringify(a.link)})</script>
 </head><body><p><a href="${esc(a.link)}">Read: ${esc(a.title)}</a></p></body></html>`);
