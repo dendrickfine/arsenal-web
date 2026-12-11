@@ -25,6 +25,12 @@ const CONFIG = {
     channelId: "",
     count: 3,
   },
+  share: {
+    siteUrl: location.origin, // otomatis ikut domain (vercel.app sekarang, domain sendiri nanti)
+    twitterHandle: "arsenalvoom",
+    defaultImage: `${location.origin}/og-default.jpg`,
+    useSharePages: true, // pakai /share/<slug> dari api/share.js di Vercel
+  },
   cacheMinutes: 5,
   timeoutMs: 10000,
 };
@@ -395,6 +401,177 @@ function relatedHtml(articles, current, max = 3) {
     </section>`;
 }
 
+/* ---------- Share (WhatsApp, Facebook, X, Instagram Story) ---------- */
+function articleUrl(a) {
+  return `${CONFIG.share.siteUrl}/${a.link}`;
+}
+
+function shareUrl(a) {
+  return CONFIG.share.useSharePages ? `${CONFIG.share.siteUrl}/share/${a.slug}` : articleUrl(a);
+}
+
+function shareBarHtml(a) {
+  const url = shareUrl(a);
+  const u = encodeURIComponent(url);
+  const wa = encodeURIComponent(`*${a.title}*\n${a.excerpt}\n\nRead more: ${url}`);
+  const x = encodeURIComponent(`${a.title} via @${CONFIG.share.twitterHandle}`);
+  return `
+    <div class="share-bar">
+      <h2>Share this story</h2>
+      <div class="share-btns">
+        <button class="share-btn ig" data-share="story"><i class="fa-brands fa-instagram"></i> Story</button>
+        <a class="share-btn wa" href="https://wa.me/?text=${wa}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+        <a class="share-btn fb" href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Facebook</a>
+        <a class="share-btn x" href="https://x.com/intent/post?text=${x}&url=${u}&hashtags=Arsenal,COYG" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> Post</a>
+        <button class="share-btn copy" data-share="copy"><i class="fa-solid fa-link"></i> Copy link</button>
+      </div>
+    </div>`;
+}
+
+function toast(msg) {
+  let el = $("#toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "toast";
+    el.className = "toast";
+    el.setAttribute("role", "status");
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 4500);
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}
+
+function loadImg(src) {
+  return new Promise((res) => {
+    const i = new Image();
+    i.crossOrigin = "anonymous";
+    i.referrerPolicy = "no-referrer";
+    i.onload = () => res(i);
+    i.onerror = () => res(null);
+    i.src = src;
+  });
+}
+
+function wrapLines(ctx, text, maxW) {
+  const lines = [];
+  let line = "";
+  for (const w of text.split(/\s+/)) {
+    const test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/* Gambar 1080x1920 untuk Instagram Story, gaya zine */
+async function makeStoryImage(a, withCover = true) {
+  const W = 1080, H = 1920, P = 80;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  await Promise.all([document.fonts.load("100px Anton"), document.fonts.load("700 40px 'Space Grotesk'")]).catch(() => {});
+
+  x.fillStyle = "#e6e4dd"; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9000; i++) {
+    x.fillStyle = `rgba(0,0,0,${Math.random() * 0.12})`;
+    x.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+  }
+
+  x.fillStyle = "#000"; x.fillRect(0, 0, W, 150);
+  x.fillStyle = "#e4002b"; x.fillRect(P, 38, 80, 80);
+  x.fillStyle = "#e6e4dd"; x.font = "56px Anton"; x.fillText("AT", P + 9, 102);
+  x.fillText("ARSENAL TIMELINE", P + 110, 102);
+
+  const top = 240, ih = 720, iw = W - P * 2;
+  x.fillStyle = "#000"; x.fillRect(P + 18, top + 18, iw, ih);
+  const img = withCover && a.image ? await loadImg(a.image) : null;
+  if (img) {
+    const s = Math.max(iw / img.width, ih / img.height);
+    const sw = iw / s, sh = ih / s;
+    x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, P, top, iw, ih);
+  } else {
+    x.fillStyle = "#e4002b"; x.fillRect(P, top, iw, ih);
+    x.fillStyle = "rgba(230,228,221,.25)"; x.font = "420px Anton"; x.fillText("AT", P + 150, top + 560);
+  }
+  x.lineWidth = 8; x.strokeStyle = "#000"; x.strokeRect(P, top, iw, ih);
+
+  x.save();
+  x.translate(P, top + ih + 70); x.rotate(-0.04);
+  x.font = "700 40px 'Space Grotesk'";
+  const tag = a.category.toUpperCase();
+  x.fillStyle = "#2b50e0"; x.fillRect(0, 0, x.measureText(tag).width + 40, 64);
+  x.fillStyle = "#fff"; x.fillText(tag, 20, 46);
+  x.restore();
+
+  x.font = "104px Anton";
+  let lines = wrapLines(x, a.title.toUpperCase(), iw);
+  if (lines.length > 5) { lines = lines.slice(0, 5); lines[4] = lines[4].replace(/\s*\S*$/, "…"); }
+  let y = top + ih + 250;
+  for (const l of lines) {
+    x.fillStyle = "rgba(228,0,43,.6)"; x.fillText(l, P + 6, y + 6);
+    x.fillStyle = "#000"; x.fillText(l, P, y);
+    y += 112;
+  }
+  x.font = "500 38px 'Space Grotesk'"; x.fillStyle = "#4a4a46";
+  x.fillText(`By ${a.author}`, P, y + 10);
+
+  x.fillStyle = "#000"; x.fillRect(P, H - 230, iw, 130);
+  x.fillStyle = "#e6e4dd"; x.font = "700 42px 'Space Grotesk'";
+  x.fillText("Read the full story", P + 40, H - 175);
+  x.fillStyle = "#e4002b"; x.fillText(location.host, P + 40, H - 125);
+
+  try {
+    return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("blob"))), "image/png"));
+  } catch (err) {
+    if (withCover) return makeStoryImage(a, false); // gambar cover memblokir canvas (CORS)
+    throw err;
+  }
+}
+
+async function shareStory(a, btn) {
+  btn.disabled = true;
+  const old = btn.innerHTML;
+  btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Making story…`;
+  try {
+    const blob = await makeStoryImage(a);
+    const file = new File([blob], `${a.slug || "arsenal-timeline"}-story.png`, { type: "image/png" });
+    const copied = await copyText(shareUrl(a));
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      toast(copied ? "Link copied. Paste it into Instagram's link sticker." : "Add a link sticker to your story.");
+    } else {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = file.name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      toast("Story image downloaded. Upload it to Instagram Story and add the link sticker" + (copied ? " (link copied)." : "."));
+    }
+  } catch (err) {
+    if (err.name !== "AbortError") toast("Couldn't create the story image. Try again.");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = old;
+  }
+}
+
+function setMeta(attr, key, value) {
+  if (!value) return;
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", value);
+}
+
 /* ---------- Single Article Page + Dynamic SEO ---------- */
 async function loadSingleArticle() {
   const container = $("#article-container");
@@ -416,25 +593,50 @@ async function loadSingleArticle() {
     }
 
     // Update SEO Meta Tags & Schema.org JSON-LD
+    const url = articleUrl(article);
+    const image = article.image || CONFIG.share.defaultImage;
     document.title = `${article.title} – Arsenal Timeline`;
     $("#breadcrumb-category").textContent = article.category;
-    $("#meta-description")?.setAttribute("content", article.excerpt);
-    $("#meta-keywords")?.setAttribute("content", article.keywords);
-    $("#og-title")?.setAttribute("content", article.title);
-    $("#og-description")?.setAttribute("content", article.excerpt);
-    if (article.image) $("#og-image")?.setAttribute("content", article.image);
+    $("#canonical")?.setAttribute("href", url);
+    setMeta("name", "description", article.excerpt);
+    setMeta("name", "keywords", article.keywords);
+    setMeta("name", "author", article.author);
+    setMeta("property", "og:title", article.title);
+    setMeta("property", "og:description", article.excerpt);
+    setMeta("property", "og:url", url);
+    setMeta("property", "og:image", image);
+    setMeta("property", "og:image:alt", article.title);
+    setMeta("property", "article:published_time", article.date);
+    setMeta("property", "article:section", article.category);
+    setMeta("property", "article:author", article.author);
+    setMeta("name", "twitter:title", article.title);
+    setMeta("name", "twitter:description", article.excerpt);
+    setMeta("name", "twitter:image", image);
 
     const schemaEl = $("#article-schema");
     if (schemaEl) {
+      const au = findAuthor(article.author);
       schemaEl.textContent = JSON.stringify({
         "@context": "https://schema.org",
         "@type": "NewsArticle",
-        headline: article.title,
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        headline: article.title.slice(0, 110),
         description: article.excerpt,
-        image: article.image ? [article.image] : [],
+        image: [image],
         datePublished: article.date || undefined,
-        author: { "@type": "Person", name: article.author },
-        publisher: { "@type": "Organization", name: "Arsenal Timeline" },
+        dateModified: article.date || undefined,
+        articleSection: article.category,
+        keywords: article.keywords,
+        author: {
+          "@type": "Person",
+          name: article.author,
+          url: au ? `${CONFIG.share.siteUrl}/author.html?a=${au.slug}` : undefined,
+        },
+        publisher: {
+          "@type": "Organization",
+          name: "Arsenal Timeline",
+          logo: { "@type": "ImageObject", url: CONFIG.share.defaultImage },
+        },
       });
     }
 
@@ -471,11 +673,19 @@ async function loadSingleArticle() {
             : ""
         }
         <div class="article-content">${paragraphs}</div>
+        ${shareBarHtml(article)}
         <div class="article-footer">
           <a href="index.html" class="btn btn-primary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to All Articles</a>
         </div>
       </article>
       ${relatedHtml(articles, article)}`;
+
+    container.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-share]");
+      if (!btn) return;
+      if (btn.dataset.share === "story") shareStory(article, btn);
+      if (btn.dataset.share === "copy") toast((await copyText(shareUrl(article))) ? "Link copied." : "Couldn't copy. Copy the URL from the address bar.");
+    });
   } catch (err) {
     console.error(err);
     container.innerHTML = `<div class="state-msg">Unable to load article from Google Sheets.</div>`;

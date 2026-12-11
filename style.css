@@ -110,6 +110,19 @@ h3 a,h2 a{text-decoration:none}
 .article-content{font-size:19px;line-height:1.75}
 .article-content p:first-child::first-letter{float:left;font:88px/.8 var(--display);color:var(--red);margin:8px 10px 0 0}
 .related{margin-bottom:80px}
+.share-bar{margin-top:44px;padding:24px;border:3px solid var(--ink);background:#fff;box-shadow:8px 8px 0 var(--blue)}
+.share-bar h2{font-size:34px}
+.share-btns{display:flex;flex-wrap:wrap;gap:12px}
+.share-btn{font:700 15px var(--body);display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.share-btn i{font-size:18px}
+.share-btn:active{transform:translate(4px,4px);box-shadow:none}
+.share-btn:disabled{opacity:.7;cursor:wait}
+.share-btn.ig:hover{background:linear-gradient(45deg,#f9ce34,#ee2a7b 50%,#6228d7);color:#fff}
+.share-btn.wa:hover{background:#25d366;color:#000}
+.share-btn.fb:hover{background:#1877f2;color:#fff}
+.share-btn.x:hover,.share-btn.copy:hover{background:var(--ink);color:var(--paper)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,150%);max-width:min(520px,calc(100% - 32px));background:var(--ink);color:var(--paper);padding:14px 18px;border:2px solid var(--red);font-weight:500;z-index:50;transition:transform .25s}
+.toast.show{transform:translate(-50%,0)}
 .article-footer{border-top:3px solid var(--ink);padding-top:24px;margin-top:40px}
 #author-container{margin:28px 0 80px}
 .avatar{display:grid;place-items:center;position:relative;overflow:hidden;width:180px;aspect-ratio:1;background:var(--blue);color:var(--paper);font:90px var(--display);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--red)}

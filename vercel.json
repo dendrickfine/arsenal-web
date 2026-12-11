@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/share/:slug", "destination": "/api/share?slug=:slug" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" }
+  ]
+}
